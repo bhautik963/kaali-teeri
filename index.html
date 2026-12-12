@@ -3,88 +3,140 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Kaali Teeri (3 of Spades) - free Indian card game in your browser. Bid, call a secret partner, win the tricks.">
+<meta name="description" content="Kaali Teeri (3 of Spades) - free card game in your browser, in Gujarati or English. Bid, call a secret partner, win the tricks.">
 <title>Kaali Teeri</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Hind:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Mukta+Vaani:wght@400;500;700&display=swap">
 <style>
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0}
-img{max-width:100%}
-/* Layout: one-screen card table — opponents around a cloth, trick in the middle, your fan at the bottom, ad bands top & bottom */
 :root{
-  --cloth:#1c1838; --cloth-2:#262050; --ink:#f4ecd8; --muted:#a9a3c9;
-  --marigold:#f2a516; --vermilion:#e2483d; --card:#fffaf0; --card-ink:#1b1b22;
-  --display:"Rozha One", Georgia, serif; --body:"Hind", system-ui, sans-serif;
+  --night:#0d1130; --night-2:#141a3f; --cloth:#1b2352; --ivory:#fbf4e4; --haldi:#f5b82e; --haldi-deep:#c98a0c;
+  --kumkum:#e0344b; --tulsi:#4cc38a; --ink:#1a1405; --card-red:#b3162c; --muted:#fbf4e4a3; --line:#fbf4e424;
+  --display:"Yatra One", Georgia, serif; --body:"Mukta Vaani", system-ui, sans-serif;
+  --bandhani:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cg fill='%23fbf4e4' fill-opacity='.13'%3E%3Ccircle cx='16' cy='12' r='1.2'/%3E%3Ccircle cx='20' cy='16' r='1.2'/%3E%3Ccircle cx='16' cy='20' r='1.2'/%3E%3Ccircle cx='12' cy='16' r='1.2'/%3E%3Ccircle cx='0' cy='0' r='.9'/%3E%3Ccircle cx='32' cy='0' r='.9'/%3E%3Ccircle cx='0' cy='32' r='.9'/%3E%3Ccircle cx='32' cy='32' r='.9'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='.8' fill='%23f5b82e' fill-opacity='.35'/%3E%3C/svg%3E");
   color-scheme:dark;
 }
-body{background:radial-gradient(ellipse at 50% 40%,var(--cloth-2),var(--cloth) 70%);background-color:var(--cloth);color:var(--ink);font-family:var(--body);font-size:15px;min-height:100vh;
-  padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-block:8px}
+html,body{min-height:100%}
+body{margin:0;background:var(--bandhani),linear-gradient(180deg,var(--cloth) 0%,var(--cloth) 70%,#2a2440 100%);background-color:var(--cloth);background-attachment:fixed;
+  color:var(--ivory);font-family:var(--body);font-size:16px;
+  padding:max(10px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit}
+.btn{border:0;border-radius:14px;padding:10px 20px;font-weight:700;cursor:pointer;background:var(--night-2);border:1px solid var(--line);transition:transform .1s}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(var(--haldi) -40%,#ffd36b 0%,var(--haldi) 100%);color:var(--ink);border:0;box-shadow:0 2px 0 var(--haldi-deep),0 8px 22px #f5b82e38}
+.btn.primary:disabled{opacity:.5;cursor:default}
+.btn.wide{width:100%;padding:13px}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--haldi);outline-offset:2px}
+select{font:inherit;font-weight:700;border-radius:14px;padding:9px 14px;background:#0005;color:var(--ivory);border:1px solid var(--line)}
+.lang{display:inline-flex;background:var(--night);border:1px solid var(--line);border-radius:999px;padding:3px}
+.lang button{border:0;background:none;padding:4px 12px;border-radius:999px;font-size:.85rem;font-weight:700;cursor:pointer;color:var(--muted)}
+.lang button[aria-pressed="true"]{background:var(--ivory);color:var(--ink)}
+
+/* ---------- splash ---------- */
+.splash{max-width:420px;margin:0 auto;display:grid;gap:14px;justify-items:center;text-align:center;padding-top:8px}
+.splash .top{justify-self:end}
+.fan{position:relative;width:150px;height:130px;margin-top:6px}
+.fan .card{position:absolute;left:44px;top:0;width:68px;height:98px;transform-origin:50% 120%}
+.fan .card:nth-child(1){transform:rotate(-16deg)}
+.fan .card:nth-child(3){transform:rotate(16deg)}
+.fan .card:nth-child(2){z-index:2;transform:translateY(-6px)}
+.brand{font-family:var(--display);font-weight:400;font-size:2.3rem;margin:0;line-height:1.1}
+.sub{color:var(--muted);font-size:.85rem;margin:0}
+.login{background:#0d1130b8;border:1px solid var(--line);border-radius:20px;padding:18px;width:100%;display:grid;gap:12px;text-align:left}
+.login label,.login .lbl{font-weight:700;font-size:.92rem}
+.login input{width:100%;font:inherit;font-size:1.1rem;font-weight:500;padding:12px 14px;border-radius:12px;background:#00000059;color:var(--ivory);border:1px solid var(--line)}
+.faces{display:flex;flex-wrap:wrap;gap:8px}
+.faces button{width:40px;height:40px;border-radius:50%;border:0;background:#c98a0c55;font-size:1.3rem;cursor:pointer;box-shadow:inset 0 0 0 2px transparent}
+.faces button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--haldi);background:#f5b82e55}
+.fine{color:var(--muted);font-size:.78rem;margin:0}
+
+/* ---------- game ---------- */
 .wrap{max-width:980px;margin:0 auto;display:grid;gap:10px}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{font-family:var(--display);font-weight:400;font-size:clamp(1.6rem,4vw,2.4rem);margin:0;letter-spacing:.01em}
-h1 span{color:var(--marigold)}
-.tag{color:var(--muted);font-size:.85rem}
-.ad{border:1px dashed #5a5390;border-radius:8px;min-height:60px;display:grid;place-items:center;color:var(--muted);font-size:.8rem;text-align:center;padding:6px;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header .brand{font-size:1.7rem}
+header .me{display:flex;align-items:center;gap:8px}
+.ad{border:1px dashed var(--line);border-radius:14px;min-height:60px;display:grid;place-items:center;color:var(--muted);font-size:.8rem;text-align:center;padding:6px;overflow:hidden;background:#0d113066}
 .ad small{display:block;text-transform:uppercase;letter-spacing:.12em;font-size:.62rem;opacity:.7}
-.ad b{color:var(--ink)}
-.info{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:#0004;border:1px solid #ffffff1a;border-radius:999px;padding:3px 12px;font-size:.85rem;white-space:nowrap}
-.chip b{color:var(--marigold)}
+.ad b{color:var(--ivory)}
+.info{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--night);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:.85rem;white-space:nowrap}
+.chip b{color:var(--haldi)}
 .table{position:relative;display:grid;grid-template-columns:1fr 2fr 1fr;grid-template-rows:auto 1fr;gap:8px;min-height:300px;
-  background:#00000026;border-radius:24px;border:1px solid #ffffff12;padding:12px}
+  background:radial-gradient(ellipse at 50% 55%,#24306e,#141a3f 75%);border-radius:28px;border:1px solid var(--line);padding:14px;box-shadow:inset 0 0 40px #0008}
 .seat{display:grid;gap:2px;justify-items:center;align-content:start;text-align:center}
+.avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;background:#c98a0c55;border:2px solid transparent}
+.seat.turn .avatar{border-color:var(--haldi);box-shadow:0 0 0 4px #f5b82e33}
 .seat .nm{font-weight:700}
-.seat .sub{color:var(--muted);font-size:.8rem}
-.seat.turn .nm{color:var(--marigold)}
-.seat .role{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--vermilion);min-height:1em}
-.backs{display:flex;margin-top:4px}
-.backs i{width:14px;height:22px;border-radius:3px;background:repeating-linear-gradient(45deg,var(--vermilion) 0 3px,#8e2420 3px 6px);border:1px solid #fff6;margin-left:-6px}
+.seat.turn .nm{color:var(--haldi)}
+.seat .sub{font-size:.78rem}
+.seat .role{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--kumkum);font-weight:700;min-height:1em}
+.seat .role.partner{color:var(--tulsi)}
+.backs{display:flex;margin-top:2px;padding-left:6px}
+.backs i{width:13px;height:20px;border-radius:3px;background:var(--bandhani),var(--kumkum);border:1px solid #fff8;margin-left:-6px}
 .s1{grid-column:1;grid-row:1/3;align-self:center}.s2{grid-column:2;grid-row:1}.s3{grid-column:3;grid-row:1/3;align-self:center}
 .trick{grid-column:2;grid-row:2;display:grid;grid-template-areas:". t ." "l . r" ". b .";grid-template-columns:1fr 1fr 1fr;place-items:center;min-height:200px}
 .trick .p0{grid-area:b}.trick .p1{grid-area:l}.trick .p2{grid-area:t}.trick .p3{grid-area:r}
-.card{width:58px;height:84px;border-radius:7px;background:var(--card);color:var(--card-ink);display:grid;grid-template-rows:auto 1fr;padding:4px 6px;
-  font-weight:700;box-shadow:0 2px 6px #0007;border:none;font-family:var(--body);font-size:1rem;line-height:1;position:relative;flex:none}
+.card{width:58px;height:84px;border-radius:8px;background:#fffaf0;color:#14141c;display:grid;grid-template-rows:auto 1fr;padding:4px 6px;
+  font-weight:700;box-shadow:0 3px 10px #0008;border:none;font-family:var(--body);font-size:1rem;line-height:1;position:relative;flex:none;text-align:left}
 .card .big{font-size:1.9rem;align-self:center;justify-self:center}
-.card.red{color:#c22a22}
-.card.kaali{outline:3px solid var(--marigold);outline-offset:-3px}
+.card.red{color:var(--card-red)}
+.card.kaali{box-shadow:0 0 0 3px var(--haldi),0 3px 10px #0008}
+.panel{background:#0d1130b8;border:1px solid var(--line);border-radius:20px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;min-height:56px}
+.panel p{margin:0;width:100%;text-align:center}
+.panel b{color:var(--haldi)}
 .hand{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:6px 0 4px}
 .hand .card{cursor:pointer;transition:transform .12s}
-.hand .card:disabled{opacity:.45;cursor:default}
+.hand .card:disabled{filter:brightness(.55);cursor:default}
 .hand .card:not(:disabled):hover,.hand .card:not(:disabled):focus-visible{transform:translateY(-8px)}
-.card:focus-visible{outline:3px solid var(--marigold)}
-.panel{background:#0006;border:1px solid #ffffff1f;border-radius:14px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;min-height:52px}
-.panel p{margin:0;width:100%;text-align:center}
-button.btn,select{font:inherit;font-weight:600;border-radius:999px;padding:7px 16px;border:1px solid #ffffff30;background:#ffffff14;color:var(--ink);cursor:pointer}
-button.btn.go{background:var(--marigold);color:#22160a;border-color:var(--marigold)}
-button.btn:focus-visible,select:focus-visible{outline:2px solid var(--marigold);outline-offset:2px}
-.scores{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-variant-numeric:tabular-nums}
-.modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:20;padding:16px}
-.modal>div{background:var(--cloth-2);border:1px solid #ffffff2a;border-radius:16px;padding:20px;max-width:440px;width:100%;display:grid;gap:12px;text-align:center}
+.scores{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-variant-numeric:tabular-nums}
+.modal{position:fixed;inset:0;background:#05071acc;display:grid;place-items:center;z-index:20;padding:16px}
+.modal>div{background:var(--night-2);border:1px solid var(--line);border-radius:20px;padding:20px;max-width:440px;width:100%;display:grid;gap:12px;text-align:center}
 .modal h2{font-family:var(--display);font-weight:400;margin:0;font-size:1.7rem}
 .modal .ad{min-height:220px}
-.rules{color:var(--muted);font-size:.85rem;line-height:1.5}
-.rules summary{cursor:pointer;color:var(--ink)}
+.rules{color:var(--muted);font-size:.88rem;line-height:1.55}
+.rules summary{cursor:pointer;color:var(--ivory);font-weight:700}
 @media (max-width:560px){
-  .table{grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto;padding:8px}
+  .table{grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto;padding:10px}
   .s1{grid-column:1;grid-row:1}.s2{grid-column:2;grid-row:1}.s3{grid-column:3;grid-row:1}
   .trick{grid-column:1/4;grid-row:2;min-height:180px}
   .card{width:44px;height:64px;font-size:.85rem}.card .big{font-size:1.4rem}
+  .avatar{width:38px;height:38px;font-size:1.3rem}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 
-<div class="wrap">
+<!-- ===== Splash: language, name, face ===== -->
+<section class="splash" id="splash">
+  <div class="top lang" role="group" aria-label="Language">
+    <button data-lang="en">English</button><button data-lang="gu">ગુજરાતી</button>
+  </div>
+  <div class="fan" aria-hidden="true"></div>
+  <h1 class="brand" data-t="brand"></h1>
+  <p class="sub" data-t="tagline"></p>
+  <form class="login" id="login">
+    <label for="nameIn" data-t="nameLbl"></label>
+    <input id="nameIn" maxlength="16" autocomplete="nickname">
+    <span class="lbl" data-t="faceLbl"></span>
+    <div class="faces" id="faces"></div>
+    <button class="btn primary wide" id="goBtn" data-t="continue"></button>
+    <p class="fine" data-t="fine"></p>
+  </form>
+  <div class="ad" data-ad="banner-top" style="width:100%"></div>
+</section>
+
+<!-- ===== Game ===== -->
+<div class="wrap" id="game" hidden>
   <header>
-    <h1>Kaali <span>Teeri</span></h1>
-    <span class="tag">3 of Spades · 4 players · you vs the family</span>
+    <h1 class="brand" data-t="brand"></h1>
+    <div class="me">
+      <span class="chip" id="meChip"></span>
+      <div class="lang" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="gu">ગુ</button></div>
+    </div>
   </header>
 
   <div class="ad" data-ad="banner-top"></div>
-
   <div class="info" id="info"></div>
 
   <div class="table">
@@ -95,15 +147,10 @@ button.btn:focus-visible,select:focus-visible{outline:2px solid var(--marigold);
   </div>
 
   <div class="panel" id="panel"></div>
-  <div class="hand" id="hand" aria-label="Your hand"></div>
+  <div class="hand" id="hand"></div>
   <div class="scores" id="scores"></div>
 
-  <details class="rules">
-    <summary>How to play</summary>
-    <p>52 cards, 13 each. Points: <b>3♠ = 30</b>, every A, K, Q, J, 10 = 10, every 5 = 5. Total 250.</p>
-    <p>Bid from 125 to 250 in fives, or pass. Highest bidder picks trumps and calls one card they don't hold. Whoever holds that card is their secret partner, revealed only when it's played.</p>
-    <p>Follow suit if you can. Highest trump wins, otherwise highest card of the suit led. If the bidder's team collects at least the bid, bidder and partner each score the bid; if not, both lose it.</p>
-  </details>
+  <details class="rules"><summary data-t="howTo"></summary><div data-t="rules"></div></details>
 
   <div class="ad" data-ad="banner-bottom"></div>
 </div>
@@ -111,20 +158,74 @@ button.btn:focus-visible,select:focus-visible{outline:2px solid var(--marigold);
 <div class="modal" id="modal" hidden><div id="modalBody"></div></div>
 
 <script>
+/* ===================== TEXT (English / Gujarati) ===================== */
+const TXT = {
+  en: {
+    brand:'Kaali Teeri', tagline:'3 of Spades · Kaali ni Teeri · 4 players',
+    nameLbl:'Name the table will see', namePh:'Your name', faceLbl:'Pick a face (you can skip this)', continue:'Continue',
+    fine:'No account needed. Your name and scores stay on this device.',
+    you:'You', bots:['Dadi','Chachu','Didi'],
+    howTo:'How to play',
+    rules:'<p>52 cards, 13 each. Points: <b>3♠ = 30</b>, every A, K, Q, J, 10 = 10, every 5 = 5. Total 250.</p><p>Bid from 125 to 250 in fives, or pass. The highest bidder picks trumps and calls one card they don\'t hold. Whoever holds it is their secret partner, revealed only when it is played.</p><p>Follow suit if you can. Highest trump wins, otherwise highest card of the suit led. If the bidder\'s team collects at least the bid, bidder and partner each score the bid; if not, both lose it.</p>',
+    bidBy:(b,n)=>`Bid <b>${b}</b> by ${n}`, trump:'Trump', partnerCard:'Partner card', hidden:'hidden',
+    bidderHas:'Bidder has', teamHas:'Bidder team has', cards:'cards', pts:'pts', bidder:'Bidder', partner:'Partner', round:'Round',
+    yourBid:(cur)=>`Your bid. Current: <b>${cur}</b>`, none:'none', bid:'Bid', pass:'Pass',
+    thinking:n=>`${n} is thinking…`, bids:(n,v)=>`${n} bids <b>${v}</b>`, passes:n=>`${n} passes`,
+    youWon:b=>`You won the bid at <b>${b}</b>. Pick trumps:`, callLbl:'Call a partner card (whoever holds it joins you):', call:'Call',
+    botWon:(n,b)=>`${n} won the bid at <b>${b}</b> and is choosing…`,
+    setup:(t,c,me)=>`Trump <b>${t}</b> · partner card <b>${c}</b>${me?' — <b>that\'s you!</b> Keep it secret.':''}`,
+    yourTurn:s=>s?`Your turn — follow ${s} if you can`:'Your turn — you lead',
+    isPartner:n=>`<b>${n}</b> is the partner!`, takes:n=>`<b>${n}</b> takes the trick`,
+    made:[`Your team made it!`,`Bidder team made it`,`Your team fell short`,`Bidder team fell short`],
+    collected:(a,b,m,bid)=>`${a} + ${b} collected <b>${m}</b> of <b>${bid}</b>.`,
+    next:'Next round', reset:'Reset scores', ad:'Advertisement', contIn:s=>`Continue in ${s}`, cont:'Continue',
+    house:['<b>Your brand here</b><br>Reach every family card night.','<b>Advertise on Kaali Teeri</b><br>Banner and between-round spots available.','<b>Sponsor a table</b><br>Your logo on the cloth.'],
+  },
+  gu: {
+    brand:'કાળી તીડી', tagline:'કાળી તીડી · ૩ ♠ · ૪ ખેલાડી',
+    nameLbl:'ટેબલ પર દેખાતું નામ', namePh:'તમારું નામ', faceLbl:'ચહેરો પસંદ કરો (છોડી શકો છો)', continue:'આગળ વધો',
+    fine:'એકાઉન્ટની જરૂર નથી. તમારું નામ અને સ્કોર આ ડિવાઇસ પર જ રહેશે.',
+    you:'તમે', bots:['દાદી','ચાચુ','દીદી'],
+    howTo:'કેવી રીતે રમવું',
+    rules:'<p>૫૨ પત્તાં, દરેકને ૧૩. પોઈન્ટ: <b>૩♠ = ૩૦</b>, દરેક એક્કો, બાદશાહ, રાણી, ગુલામ, દસ્સો = ૧૦, દરેક પંજો = ૫. કુલ ૨૫૦.</p><p>૧૨૫ થી ૨૫૦ સુધી પાંચના ગાળે બોલી લગાવો અથવા પાસ કરો. સૌથી વધુ બોલનાર હુકમ પસંદ કરે અને પોતાની પાસે ન હોય એવું એક પત્તું બોલાવે. જેની પાસે એ પત્તું હોય તે છુપો ભાગીદાર, પત્તું ઊતરે ત્યારે જ ખબર પડે.</p><p>શક્ય હોય તો એ જ રંગ નાખો. સૌથી મોટો હુકમ જીતે, નહીં તો શરૂઆતના રંગનું સૌથી મોટું પત્તું. બોલનાર ટીમ બોલી જેટલા પોઈન્ટ ભેગા કરે તો બંનેને બોલી જેટલા પોઈન્ટ મળે, નહીં તો બંને ગુમાવે.</p>',
+    bidBy:(b,n)=>`બોલી <b>${b}</b> · ${n}`, trump:'હુકમ', partnerCard:'ભાગીદાર પત્તું', hidden:'છુપું',
+    bidderHas:'બોલનાર પાસે', teamHas:'બોલનાર ટીમ પાસે', cards:'પત્તાં', pts:'પોઈન્ટ', bidder:'બોલનાર', partner:'ભાગીદાર', round:'રાઉન્ડ',
+    yourBid:(cur)=>`તમારી બોલી. હાલની: <b>${cur}</b>`, none:'કોઈ નહીં', bid:'બોલી', pass:'પાસ',
+    thinking:n=>`${n} વિચારે છે…`, bids:(n,v)=>`${n} ની બોલી <b>${v}</b>`, passes:n=>`${n} પાસ`,
+    youWon:b=>`તમે <b>${b}</b> પર બોલી જીત્યા. હુકમ પસંદ કરો:`, callLbl:'ભાગીદાર પત્તું બોલાવો (જેની પાસે હશે તે તમારી સાથે):', call:'બોલાવો',
+    botWon:(n,b)=>`${n} <b>${b}</b> પર બોલી જીત્યા, પસંદ કરે છે…`,
+    setup:(t,c,me)=>`હુકમ <b>${t}</b> · ભાગીદાર પત્તું <b>${c}</b>${me?' — <b>એ તમે છો!</b> છુપું રાખજો.':''}`,
+    yourTurn:s=>s?`તમારો વારો — શક્ય હોય તો ${s} નાખો`:'તમારો વારો — તમે શરૂ કરો',
+    isPartner:n=>`<b>${n}</b> ભાગીદાર છે!`, takes:n=>`<b>${n}</b> હાથ જીત્યા`,
+    made:['તમારી ટીમ જીતી!','બોલનાર ટીમ જીતી','તમારી ટીમ હારી','બોલનાર ટીમ હારી'],
+    collected:(a,b,m,bid)=>`${a} + ${b}: <b>${bid}</b> માંથી <b>${m}</b> પોઈન્ટ.`,
+    next:'આગળનો રાઉન્ડ', reset:'સ્કોર રીસેટ', ad:'જાહેરાત', contIn:s=>`${s} માં આગળ`, cont:'આગળ વધો',
+    house:['<b>તમારી બ્રાન્ડ અહીં</b><br>દરેક પરિવારની પત્તાંની રમત સુધી પહોંચો.','<b>કાળી તીડી પર જાહેરાત</b><br>બેનર અને રાઉન્ડ વચ્ચેની જગ્યા ઉપલબ્ધ.','<b>ટેબલ સ્પોન્સર કરો</b><br>તમારો લોગો ટેબલ પર.'],
+  },
+};
+const store = { get(k,d){ try { const v = localStorage.getItem('kt-'+k); return v==null ? d : JSON.parse(v); } catch(e){ return d; } },
+                set(k,v){ try { localStorage.setItem('kt-'+k, JSON.stringify(v)); } catch(e){} } };
+let lang = store.get('lang', 'en');
+const T = () => TXT[lang];
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(el => el.innerHTML = T()[el.dataset.t]);
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang===lang));
+  $('nameIn').placeholder = T().namePh;
+  document.title = T().brand;
+  if (G) render();
+}
+document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; store.set('lang', lang); applyLang(); });
+
 /* ===================== ADS =====================
-   Paste your Google AdSense publisher ID + slot IDs below once your own domain is approved.
-   Empty client (or ads blocked, e.g. inside a sandboxed preview) → house ads are shown instead. */
+   Paste your Google AdSense publisher ID + slot IDs below once your domain is approved.
+   Empty client (or ads blocked) → house ads are shown instead. */
 const ADS = {
   client: '',                 // e.g. 'ca-pub-1234567890123456'
   slots: { 'banner-top': '', 'banner-bottom': '', 'interstitial': '' },
-  interstitialEvery: 2,       // show a full-screen ad after every N rounds
+  interstitialEvery: 2,
   interstitialSeconds: 5,
 };
-const HOUSE = [
-  '<b>Your brand here</b><br>Reach every family card night.',
-  '<b>Advertise on Kaali Teeri</b><br>Banner and between-round spots available.',
-  '<b>Sponsor a table</b><br>Your logo on the cloth.',
-];
 let adsReady = null;
 function loadAdsense(){
   if (adsReady) return adsReady;
@@ -145,39 +246,41 @@ async function mountAd(el, name){
     el.innerHTML = `<ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="${ADS.client}" data-ad-slot="${slot}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
     try { (window.adsbygoogle = window.adsbygoogle || []).push({}); return; } catch(e) {}
   }
-  el.innerHTML = '<div><small>Advertisement</small>' + HOUSE[Math.floor(Math.random()*HOUSE.length)] + '</div>';
+  const h = T().house;
+  el.innerHTML = `<div><small>${T().ad}</small>${h[Math.floor(Math.random()*h.length)]}</div>`;
 }
-document.querySelectorAll('[data-ad]').forEach(el => mountAd(el, el.dataset.ad));
 function interstitial(){
   return new Promise(res => {
-    showModal(`<small class="tag">Advertisement</small><div class="ad" id="intAd"></div>
-      <button class="btn go" id="skip" disabled>Continue in ${ADS.interstitialSeconds}</button>`);
-    mountAd(document.getElementById('intAd'), 'interstitial');
-    let t = ADS.interstitialSeconds; const b = document.getElementById('skip');
-    const iv = setInterval(() => { t--; if (t <= 0){ clearInterval(iv); b.disabled = false; b.textContent = 'Continue'; } else b.textContent = 'Continue in ' + t; }, 1000);
+    showModal(`<small class="sub">${T().ad}</small><div class="ad" id="intAd"></div>
+      <button class="btn primary" id="skip" disabled>${T().contIn(ADS.interstitialSeconds)}</button>`);
+    mountAd($('intAd'), 'interstitial');
+    let t = ADS.interstitialSeconds; const b = $('skip');
+    const iv = setInterval(() => { t--; if (t <= 0){ clearInterval(iv); b.disabled = false; b.textContent = T().cont; } else b.textContent = T().contIn(t); }, 1000);
     b.onclick = () => { hideModal(); res(); };
   });
 }
 
 /* ===================== GAME ===================== */
 const SUITS = ['♠','♥','♦','♣'], RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
-const NAMES = ['You','Dadi','Chachu','Didi'];
+const FACES = ['🧔','👵','👳','😎','🤓','👩‍🦱','👨‍🦳','👧','🧑‍🦰','👴','🙂','🦁'];
+const BOT_FACES = ['👵','👨‍🦳','👧'];
+const $ = id => document.getElementById(id);
 const pts = c => (c.s==='♠' && c.r==='3') ? 30 : ['A','K','Q','J','10'].includes(c.r) ? 10 : c.r==='5' ? 5 : 0;
 const red = c => c.s==='♥' || c.s==='♦';
 const label = c => c.r + c.s;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const $ = id => document.getElementById(id);
 
-let total = [0,0,0,0], rounds = 0, dealer = 3;
-try { const s = JSON.parse(localStorage.getItem('kaali-teeri') || 'null'); if (s) { total = s.total; rounds = s.rounds; } } catch(e) {}
-const save = () => { try { localStorage.setItem('kaali-teeri', JSON.stringify({ total, rounds })); } catch(e) {} };
+let profile = store.get('profile', null); // {name, face}
+const pname = i => i===0 ? (profile?.name || T().you) : T().bots[i-1];
+const face = i => i===0 ? (profile?.face || '🙂') : BOT_FACES[i-1];
 
-let G; // round state
+let total = store.get('total', [0,0,0,0]), rounds = store.get('rounds', 0), dealer = 3;
+const save = () => { store.set('total', total); store.set('rounds', rounds); };
+
+let G = null;
 
 function deck(){ const d=[]; for (const s of SUITS) RANKS.forEach((r,v)=>d.push({s,r,v})); for (let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]];} return d; }
 const sortHand = h => h.sort((a,b)=> SUITS.indexOf(a.s)-SUITS.indexOf(b.s) || b.v-a.v);
-
-// does card a beat the current winning card b?
 const beats = (a,b,trump) => a.s===b.s ? a.v>b.v : a.s===trump;
 function trickWinner(trick, trump){ let w=0; for (let i=1;i<trick.length;i++) if (beats(trick[i].c, trick[w].c, trump)) w=i; return w; }
 function legal(hand, trick){ if (!trick.length) return hand; const f = hand.filter(c=>c.s===trick[0].c.s); return f.length ? f : hand; }
@@ -187,13 +290,10 @@ function botMaxBid(h){
   let s = 0;
   for (const c of h) s += ({A:14,K:9,Q:6,J:4,'10':5})[c.r] || 0;
   if (h.some(c=>c.s==='♠'&&c.r==='3')) s += 20;
-  const L = Math.max(...SUITS.map(x=>h.filter(c=>c.s===x).length));
-  s += (L-3)*8;
+  s += (Math.max(...SUITS.map(x=>h.filter(c=>c.s===x).length))-3)*8;
   return Math.min(250, Math.floor((95+s)/5)*5);
 }
-function botTrump(h){
-  return SUITS.map(s=>({s, k: h.filter(c=>c.s===s).reduce((a,c)=>a+10+c.v,0)})).sort((a,b)=>b.k-a.k)[0].s;
-}
+const botTrump = h => SUITS.map(s=>({s, k: h.filter(c=>c.s===s).reduce((a,c)=>a+10+c.v,0)})).sort((a,b)=>b.k-a.k)[0].s;
 function suggestPartner(h, trump){
   const has = (s,r)=>h.some(c=>c.s===s&&c.r===r);
   for (const r of ['A','K','Q']) if (!has(trump,r)) return {s:trump,r};
@@ -203,60 +303,56 @@ function suggestPartner(h, trump){
 function sameTeam(i,j){
   if (i===j) return true;
   if (G.revealed) return G.team.includes(i)===G.team.includes(j);
-  return i===G.partner && j===G.bidder; // only the partner secretly knows
+  return i===G.partner && j===G.bidder;
 }
 function botPlay(p){
-  const h = G.hands[p], L = legal(h, G.trick), T = G.trump;
-  const lowKey = c => pts(c)*100 + (c.s===T?60:0) + c.v;
+  const h = G.hands[p], L = legal(h, G.trick), Tr = G.trump;
+  const lowKey = c => pts(c)*100 + (c.s===Tr?60:0) + c.v;
   const low = () => [...L].sort((a,b)=>lowKey(a)-lowKey(b))[0];
-  if (!G.trick.length){
-    const ace = L.find(c=>c.r==='A' && c.s!==T);
-    return ace || low();
-  }
-  const w = trickWinner(G.trick, T), wc = G.trick[w].c, wp = G.trick[w].p;
-  const last = G.trick.length===3;
+  if (!G.trick.length) return L.find(c=>c.r==='A' && c.s!==Tr) || low();
+  const w = trickWinner(G.trick, Tr), wc = G.trick[w].c, wp = G.trick[w].p, last = G.trick.length===3;
   if (sameTeam(p, wp)){
-    const safe = last || wc.r==='A' || (wc.s===T && wc.v>=10);
-    if (safe) return [...L].sort((a,b)=>(pts(b)*100-(b.s===T?60:0)) - (pts(a)*100-(a.s===T?60:0)))[0];
+    if (last || wc.r==='A' || (wc.s===Tr && wc.v>=10)) return [...L].sort((a,b)=>(pts(b)*100-(b.s===Tr?60:0)) - (pts(a)*100-(a.s===Tr?60:0)))[0];
     return low();
   }
-  const winners = L.filter(c=>beats(c, wc, T));
+  const winners = L.filter(c=>beats(c, wc, Tr));
   const tp = G.trick.reduce((a,t)=>a+pts(t.c),0);
-  if (winners.length && (tp>0 || last)) return winners.sort((a,b)=>(a.v+pts(a)*2+(a.s===T?20:0))-(b.v+pts(b)*2+(b.s===T?20:0)))[0];
+  if (winners.length && (tp>0 || last)) return winners.sort((a,b)=>(a.v+pts(a)*2+(a.s===Tr?20:0))-(b.v+pts(b)*2+(b.s===Tr?20:0)))[0];
   return low();
 }
 
-/* ---------- human input ---------- */
-let waitHuman = null;
-function ask(html, wire){ $('panel').innerHTML = html; return new Promise(res => { wire(res); }); }
-
 /* ---------- render ---------- */
+let waitHuman = null, panelFn = null;
+function say(fn){ panelFn = fn; $('panel').innerHTML = fn(); } // re-runs on language switch
+function ask(fn, wire){ say(fn); return new Promise(res => { G.wire = () => wire(res); G.wire(); }); }
+
 function cardEl(c, tag='div'){
   const e = document.createElement(tag);
   e.className = 'card' + (red(c)?' red':'') + (pts(c)===30?' kaali':'');
   e.innerHTML = `<span>${c.r}</span><span class="big">${c.s}</span>`;
-  e.setAttribute('aria-label', `${c.r} of ${({'♠':'spades','♥':'hearts','♦':'diamonds','♣':'clubs'})[c.s]}`);
+  e.setAttribute('aria-label', label(c));
   return e;
 }
 function render(){
-  const info = [];
-  if (G.bidder!=null) info.push(`<span class="chip">Bid <b>${G.bid}</b> by ${NAMES[G.bidder]}</span>`);
-  if (G.trump) info.push(`<span class="chip">Trump <b>${G.trump}</b></span>`);
-  if (G.call) info.push(`<span class="chip">Partner card <b>${label(G.call)}</b>${G.revealed?' → '+NAMES[G.partner]:' (hidden)'}</span>`);
+  const t = T(), info = [];
+  if (G.bidder!=null) info.push(`<span class="chip">${t.bidBy(G.bid, pname(G.bidder))}</span>`);
+  if (G.trump) info.push(`<span class="chip">${t.trump} <b>${G.trump}</b></span>`);
+  if (G.call) info.push(`<span class="chip">${t.partnerCard} <b>${label(G.call)}</b> ${G.revealed?'→ '+pname(G.partner):'('+t.hidden+')'}</span>`);
   if (G.trump){
     const bt = G.revealed ? G.team.reduce((a,p)=>a+G.got[p],0) : G.got[G.bidder];
-    info.push(`<span class="chip">${G.revealed?'Bidder team':'Bidder'} has <b>${bt}</b> / ${G.bid}</span>`);
+    info.push(`<span class="chip">${G.revealed?t.teamHas:t.bidderHas} <b>${bt}</b> / ${G.bid}</span>`);
   }
   $('info').innerHTML = info.join('');
+  $('meChip').innerHTML = `${face(0)} ${pname(0)} · <b>${total[0]}</b>`;
   for (const p of [1,2,3]){
-    const role = p===G.bidder ? 'Bidder' : (G.revealed && p===G.partner ? 'Partner' : '');
+    const role = p===G.bidder ? `<span class="role">${t.bidder}</span>` : (G.revealed && p===G.partner ? `<span class="role partner">${t.partner}</span>` : '<span class="role"></span>');
     $('seat'+p).className = `seat s${p}` + (G.turn===p?' turn':'');
-    $('seat'+p).innerHTML = `<span class="role">${role}</span><span class="nm">${NAMES[p]}</span>
-      <span class="sub">${G.hands[p].length} cards · ${G.got[p]} pts</span>
-      <div class="backs">${'<i></i>'.repeat(Math.min(G.hands[p].length,13))}</div>`;
+    $('seat'+p).innerHTML = `${role}<div class="avatar">${face(p)}</div><span class="nm">${pname(p)}</span>
+      <span class="sub">${G.hands[p].length} ${t.cards} · ${G.got[p]} ${t.pts}</span>
+      <div class="backs">${'<i></i>'.repeat(G.hands[p].length)}</div>`;
   }
   const tr = $('trick'); tr.innerHTML = '';
-  for (const t of G.trick){ const e = cardEl(t.c); e.classList.add('p'+t.p); tr.appendChild(e); }
+  for (const x of G.trick){ const e = cardEl(x.c); e.classList.add('p'+x.p); tr.appendChild(e); }
   const hand = $('hand'); hand.innerHTML = '';
   const can = (G.turn===0 && waitHuman) ? legal(G.hands[0], G.trick) : [];
   for (const c of G.hands[0]){
@@ -264,32 +360,34 @@ function render(){
     b.onclick = () => { const f = waitHuman; waitHuman = null; f && f(c); };
     hand.appendChild(b);
   }
-  $('scores').innerHTML = NAMES.map((n,i)=>`<span class="chip">${n}${i===0&&G.bidder===0?' (bidder)':''}${G.revealed&&i===G.partner&&i===0?' (partner)':''} <b>${total[i]}</b></span>`).join('') + `<span class="chip">Round ${rounds+1}</span>`;
+  $('scores').innerHTML = [0,1,2,3].map(i=>`<span class="chip">${face(i)} ${pname(i)} <b>${total[i]}</b></span>`).join('') + `<span class="chip">${t.round} ${rounds+1}</span>`;
+  if (panelFn) { $('panel').innerHTML = panelFn(); G.wire && G.wire(); }
 }
 
 /* ---------- round flow ---------- */
 async function bidding(){
   const passed = new Set(); let p = (dealer+1)%4;
-  G.bid = 125; G.bidder = null;
   while (true){
     if (passed.size===3){ const w=[0,1,2,3].find(x=>!passed.has(x)); if (G.bidder==null){ G.bidder=w; G.bid=125; } break; }
     if (passed.has(p)){ p=(p+1)%4; continue; }
     const min = G.bidder==null ? 125 : G.bid+5;
-    if (min>250){ break; }
+    if (min>250) break;
     G.turn = p; render();
     let v;
     if (p===0){
-      const opts=[]; for (let x=min;x<=250;x+=5) opts.push(`<option>${x}</option>`);
-      v = await ask(`<p>Your bid. Current: <b>${G.bidder==null?'none':G.bid+' by '+NAMES[G.bidder]}</b></p>
-        <select id="bidSel" aria-label="Bid amount">${opts.join('')}</select>
-        <button class="btn go" id="bidGo">Bid</button><button class="btn" id="bidPass">Pass</button>`,
-        res => { $('bidGo').onclick=()=>res(+$('bidSel').value); $('bidPass').onclick=()=>res(0); });
+      v = await ask(() => {
+        const opts=[]; for (let x=min;x<=250;x+=5) opts.push(`<option>${x}</option>`);
+        return `<p>${T().yourBid(G.bidder==null ? T().none : G.bid+' · '+pname(G.bidder))}</p>
+          <select id="bidSel" aria-label="${T().bid}">${opts.join('')}</select>
+          <button class="btn primary" id="bidGo">${T().bid}</button><button class="btn" id="bidPass">${T().pass}</button>`;
+      }, res => { $('bidGo').onclick=()=>res(+$('bidSel').value); $('bidPass').onclick=()=>res(0); });
+      G.wire = null;
     } else {
-      $('panel').innerHTML = `<p>${NAMES[p]} is thinking…</p>`;
+      say(() => `<p>${T().thinking(pname(p))}</p>`);
       await sleep(700);
       const max = G.maxBid[p];
       v = min<=max ? min + (Math.random()<.3 && min+5<=max ? 5 : 0) : 0;
-      $('panel').innerHTML = `<p>${NAMES[p]} ${v?'bids <b>'+v+'</b>':'passes'}</p>`;
+      say(() => `<p>${v ? T().bids(pname(p), v) : T().passes(pname(p))}</p>`);
       await sleep(600);
     }
     if (v){ G.bid=v; G.bidder=p; } else passed.add(p);
@@ -300,26 +398,27 @@ async function bidding(){
 async function chooseTrumpAndPartner(){
   const b = G.bidder; G.turn = b; render();
   if (b===0){
-    G.trump = await ask(`<p>You won the bid at <b>${G.bid}</b>. Pick trumps:</p>` + SUITS.map(s=>`<button class="btn" data-s="${s}">${s}</button>`).join(''),
+    G.trump = await ask(() => `<p>${T().youWon(G.bid)}</p>` + SUITS.map(s=>`<button class="btn" data-s="${s}" style="font-size:1.3rem">${s}</button>`).join(''),
       res => $('panel').querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>res(x.dataset.s)));
-    render();
-    const mine = c => G.hands[0].some(h=>h.s===c.s&&h.r===c.r);
-    const opts = []; for (const s of SUITS) for (const r of [...RANKS].reverse()) if (!mine({s,r})) opts.push(`${r}${s}`);
+    G.wire = null; render();
+    const mine = (s,r) => G.hands[0].some(h=>h.s===s&&h.r===r);
+    const opts = []; for (const s of SUITS) for (const r of [...RANKS].reverse()) if (!mine(s,r)) opts.push(r+s);
     const sug = suggestPartner(G.hands[0], G.trump);
-    const pick = await ask(`<p>Call a partner card (whoever holds it joins you):</p>
-      <select id="callSel" aria-label="Partner card">${opts.map(o=>`<option${o===sug.r+sug.s?' selected':''}>${o}</option>`).join('')}</select>
-      <button class="btn go" id="callGo">Call</button>`, res => $('callGo').onclick=()=>res($('callSel').value));
+    const pick = await ask(() => `<p>${T().callLbl}</p>
+      <select id="callSel" aria-label="${T().partnerCard}">${opts.map(o=>`<option${o===sug.r+sug.s?' selected':''}>${o}</option>`).join('')}</select>
+      <button class="btn primary" id="callGo">${T().call}</button>`, res => $('callGo').onclick=()=>res($('callSel').value));
+    G.wire = null;
     G.call = { s: pick.slice(-1), r: pick.slice(0,-1) };
   } else {
-    $('panel').innerHTML = `<p>${NAMES[b]} won the bid at <b>${G.bid}</b> and is choosing…</p>`;
+    say(() => `<p>${T().botWon(pname(b), G.bid)}</p>`);
     await sleep(900);
     G.trump = botTrump(G.hands[b]); G.call = suggestPartner(G.hands[b], G.trump);
   }
   G.partner = G.hands.findIndex(h=>h.some(c=>c.s===G.call.s&&c.r===G.call.r));
   G.team = [G.bidder, G.partner];
   const youPartner = G.partner===0 && G.bidder!==0;
-  $('panel').innerHTML = `<p>Trump <b>${G.trump}</b> · partner card <b>${label(G.call)}</b>${youPartner?' — <b>that\'s you!</b> Keep it secret.':''}</p>`;
-  render(); await sleep(1400);
+  say(() => `<p>${T().setup(G.trump, label(G.call), youPartner)}</p>`);
+  render(); await sleep(1500);
 }
 
 async function playTricks(){
@@ -330,18 +429,19 @@ async function playTricks(){
       const p = (lead+k)%4; G.turn = p;
       let c;
       if (p===0){
-        $('panel').innerHTML = `<p>Your turn${G.trick.length?' — follow '+G.trick[0].c.s+' if you can':' — you lead'}</p>`;
+        const s = G.trick.length ? G.trick[0].c.s : '';
+        say(() => `<p>${T().yourTurn(s)}</p>`);
         c = await new Promise(res => { waitHuman = res; render(); });
       } else { render(); await sleep(650); c = botPlay(p); }
       G.hands[p].splice(G.hands[p].indexOf(c),1);
       G.trick.push({p,c});
-      if (c.s===G.call.s && c.r===G.call.r && !G.revealed){ G.revealed = true; $('panel').innerHTML = `<p><b>${NAMES[p]}</b> is the partner!</p>`; }
+      if (c.s===G.call.s && c.r===G.call.r && !G.revealed){ G.revealed = true; say(() => `<p>${T().isPartner(pname(p))}</p>`); }
       render();
     }
     const w = G.trick[trickWinner(G.trick, G.trump)].p;
     G.got[w] += G.trick.reduce((a,x)=>a+pts(x.c),0);
     G.turn = null;
-    $('panel').innerHTML = `<p><b>${NAMES[w]}</b> takes the trick</p>`;
+    say(() => `<p>${T().takes(pname(w))}</p>`);
     render(); await sleep(1100);
     lead = w;
   }
@@ -353,13 +453,13 @@ async function finish(){
   for (const p of G.team) total[p] += ok ? G.bid : -G.bid;
   rounds++; save(); render();
   const youIn = G.team.includes(0);
-  const headline = ok ? (youIn?'Your team made it!':'Bidder team made it') : (youIn?'Your team fell short':'Bidder team fell short');
   await new Promise(res => {
-    showModal(`<h2>${headline}</h2>
-      <p>${NAMES[G.bidder]} + ${NAMES[G.partner]} collected <b>${made}</b> of <b>${G.bid}</b>.</p>
-      <p>${NAMES.map((n,i)=>`${n}: ${G.got[i]}`).join(' · ')}</p>
-      <button class="btn go" id="next">Next round</button>
-      <button class="btn" id="reset">Reset scores</button>`);
+    const t = T();
+    showModal(`<h2>${t.made[(ok?0:2)+(youIn?0:1)]}</h2>
+      <p>${t.collected(pname(G.bidder), pname(G.partner), made, G.bid)}</p>
+      <p class="sub">${[0,1,2,3].map(i=>`${face(i)} ${pname(i)}: ${G.got[i]}`).join(' · ')}</p>
+      <button class="btn primary" id="next">${t.next}</button>
+      <button class="btn" id="reset">${t.reset}</button>`);
     $('next').onclick = () => { hideModal(); res(); };
     $('reset').onclick = () => { total=[0,0,0,0]; rounds=0; save(); hideModal(); res(); };
   });
@@ -373,15 +473,43 @@ async function round(){
   dealer = (dealer+1)%4;
   const d = deck();
   G = { hands:[0,1,2,3].map(i=>sortHand(d.slice(i*13,i*13+13))), got:[0,0,0,0], trick:[], turn:null,
-        bid:125, bidder:null, trump:null, call:null, partner:null, team:[], revealed:false };
+        bid:125, bidder:null, trump:null, call:null, partner:null, team:[], revealed:false, wire:null };
   G.maxBid = G.hands.map(botMaxBid);
-  render();
+  panelFn = null; render();
   await bidding();
   await chooseTrumpAndPartner();
   await playTricks();
   await finish();
 }
-(async () => { while (true) await round(); })();
+
+/* ---------- splash ---------- */
+$('splash').querySelector('.fan').append(...[{s:'♥',r:'A'},{s:'♠',r:'3'},{s:'♠',r:'K'}].map(c=>cardEl(c)));
+let pickedFace = profile?.face || null;
+$('faces').innerHTML = FACES.map(f=>`<button type="button" aria-pressed="${f===pickedFace}" aria-label="${f}">${f}</button>`).join('');
+$('faces').querySelectorAll('button').forEach(b => b.onclick = () => {
+  pickedFace = b.textContent;
+  $('faces').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x===b));
+});
+$('nameIn').value = profile?.name || '';
+const syncGo = () => $('goBtn').disabled = !$('nameIn').value.trim();
+$('nameIn').oninput = syncGo;
+$('login').onsubmit = e => {
+  e.preventDefault();
+  const n = $('nameIn').value.trim(); if (!n) return;
+  profile = { name: n, face: pickedFace || '🙂' }; store.set('profile', profile);
+  startGame();
+};
+let started = false;
+function startGame(){
+  if (started) return; started = true;
+  $('splash').hidden = true; $('game').hidden = false;
+  document.querySelectorAll('#game [data-ad]').forEach(el => mountAd(el, el.dataset.ad));
+  (async () => { while (true) await round(); })();
+}
+
+applyLang(); syncGo();
+document.querySelectorAll('#splash [data-ad]').forEach(el => mountAd(el, el.dataset.ad));
+if (profile?.name) startGame();
 </script>
 </body>
 </html>
