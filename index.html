@@ -51,7 +51,8 @@ select{font:inherit;font-weight:700;border-radius:14px;padding:9px 14px;backgrou
 .fine{color:var(--muted);font-size:.78rem;margin:0}
 
 /* ---------- game ---------- */
-.wrap{max-width:980px;margin:0 auto;display:grid;gap:10px}
+.wrap{max-width:980px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.seat{min-width:0}.backs{max-width:100%;overflow:hidden}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 header .brand{font-size:1.7rem}
 header .me{display:flex;align-items:center;gap:8px}
@@ -61,7 +62,7 @@ header .me{display:flex;align-items:center;gap:8px}
 .info{display:flex;flex-wrap:wrap;gap:6px}
 .chip{background:var(--night);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:.85rem;white-space:nowrap}
 .chip b{color:var(--haldi)}
-.table{position:relative;display:grid;grid-template-columns:1fr 2fr 1fr;grid-template-rows:auto 1fr;gap:8px;min-height:300px;
+.table{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:8px;min-height:300px;
   background:radial-gradient(ellipse at 50% 55%,#24306e,#141a3f 75%);border-radius:28px;border:1px solid var(--line);padding:14px;box-shadow:inset 0 0 40px #0008}
 .seat{display:grid;gap:2px;justify-items:center;align-content:start;text-align:center}
 .avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;background:#c98a0c55;border:2px solid transparent}
@@ -74,7 +75,7 @@ header .me{display:flex;align-items:center;gap:8px}
 .backs{display:flex;margin-top:2px;padding-left:6px}
 .backs i{width:13px;height:20px;border-radius:3px;background:var(--bandhani),var(--kumkum);border:1px solid #fff8;margin-left:-6px}
 .s1{grid-column:1;grid-row:1/3;align-self:center}.s2{grid-column:2;grid-row:1}.s3{grid-column:3;grid-row:1/3;align-self:center}
-.trick{grid-column:2;grid-row:2;display:grid;grid-template-areas:". t ." "l . r" ". b .";grid-template-columns:1fr 1fr 1fr;place-items:center;min-height:200px}
+.trick{grid-column:2;grid-row:2;display:grid;grid-template-areas:". t ." "l . r" ". b .";grid-template-columns:repeat(3,minmax(0,1fr));place-items:center;min-height:200px}
 .trick .p0{grid-area:b}.trick .p1{grid-area:l}.trick .p2{grid-area:t}.trick .p3{grid-area:r}
 .card{width:58px;height:84px;border-radius:8px;background:#fffaf0;color:#14141c;display:grid;grid-template-rows:auto 1fr;padding:4px 6px;
   font-weight:700;box-shadow:0 3px 10px #0008;border:none;font-family:var(--body);font-size:1rem;line-height:1;position:relative;flex:none;text-align:left}
@@ -96,7 +97,8 @@ header .me{display:flex;align-items:center;gap:8px}
 .rules{color:var(--muted);font-size:.88rem;line-height:1.55}
 .rules summary{cursor:pointer;color:var(--ivory);font-weight:700}
 @media (max-width:560px){
-  .table{grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto;padding:10px}
+  .table{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto;padding:10px}
+  .card{padding:3px 4px}
   .s1{grid-column:1;grid-row:1}.s2{grid-column:2;grid-row:1}.s3{grid-column:3;grid-row:1}
   .trick{grid-column:1/4;grid-row:2;min-height:180px}
   .card{width:44px;height:64px;font-size:.85rem}.card .big{font-size:1.4rem}
