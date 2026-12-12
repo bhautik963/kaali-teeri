@@ -1,0 +1,19 @@
+{
+  "name": "Kaali Teeri – 3 of Spades",
+  "short_name": "Kaali Teeri",
+  "description": "Classic Indian 3 of Spades card game. Bid, call a secret partner and win the tricks, in Gujarati or English.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1b2352",
+  "theme_color": "#1b2352",
+  "lang": "en",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
