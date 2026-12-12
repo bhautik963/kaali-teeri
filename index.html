@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Kaali Teeri (3 of Spades) - free Indian card game in your browser. Bid, call a secret partner, win the tricks.">
+<title>Kaali Teeri</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Hind:wght@400;600;700&display=swap">
+<style>
+/* Layout: one-screen card table — opponents around a cloth, trick in the middle, your fan at the bottom, ad bands top & bottom */
+:root{
+  --cloth:#1c1838; --cloth-2:#262050; --ink:#f4ecd8; --muted:#a9a3c9;
+  --marigold:#f2a516; --vermilion:#e2483d; --card:#fffaf0; --card-ink:#1b1b22;
+  --display:"Rozha One", Georgia, serif; --body:"Hind", system-ui, sans-serif;
+  color-scheme:dark;
+}
+body{background:radial-gradient(ellipse at 50% 40%,var(--cloth-2),var(--cloth) 70%);background-color:var(--cloth);color:var(--ink);font-family:var(--body);font-size:15px;min-height:100vh;
+  padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-block:8px}
+.wrap{max-width:980px;margin:0 auto;display:grid;gap:10px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(1.6rem,4vw,2.4rem);margin:0;letter-spacing:.01em}
+h1 span{color:var(--marigold)}
+.tag{color:var(--muted);font-size:.85rem}
+.ad{border:1px dashed #5a5390;border-radius:8px;min-height:60px;display:grid;place-items:center;color:var(--muted);font-size:.8rem;text-align:center;padding:6px;overflow:hidden}
+.ad small{display:block;text-transform:uppercase;letter-spacing:.12em;font-size:.62rem;opacity:.7}
+.ad b{color:var(--ink)}
+.info{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#0004;border:1px solid #ffffff1a;border-radius:999px;padding:3px 12px;font-size:.85rem;white-space:nowrap}
+.chip b{color:var(--marigold)}
+.table{position:relative;display:grid;grid-template-columns:1fr 2fr 1fr;grid-template-rows:auto 1fr;gap:8px;min-height:300px;
+  background:#00000026;border-radius:24px;border:1px solid #ffffff12;padding:12px}
+.seat{display:grid;gap:2px;justify-items:center;align-content:start;text-align:center}
+.seat .nm{font-weight:700}
+.seat .sub{color:var(--muted);font-size:.8rem}
+.seat.turn .nm{color:var(--marigold)}
+.seat .role{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--vermilion);min-height:1em}
+.backs{display:flex;margin-top:4px}
+.backs i{width:14px;height:22px;border-radius:3px;background:repeating-linear-gradient(45deg,var(--vermilion) 0 3px,#8e2420 3px 6px);border:1px solid #fff6;margin-left:-6px}
+.s1{grid-column:1;grid-row:1/3;align-self:center}.s2{grid-column:2;grid-row:1}.s3{grid-column:3;grid-row:1/3;align-self:center}
+.trick{grid-column:2;grid-row:2;display:grid;grid-template-areas:". t ." "l . r" ". b .";grid-template-columns:1fr 1fr 1fr;place-items:center;min-height:200px}
+.trick .p0{grid-area:b}.trick .p1{grid-area:l}.trick .p2{grid-area:t}.trick .p3{grid-area:r}
+.card{width:58px;height:84px;border-radius:7px;background:var(--card);color:var(--card-ink);display:grid;grid-template-rows:auto 1fr;padding:4px 6px;
+  font-weight:700;box-shadow:0 2px 6px #0007;border:none;font-family:var(--body);font-size:1rem;line-height:1;position:relative;flex:none}
+.card .big{font-size:1.9rem;align-self:center;justify-self:center}
+.card.red{color:#c22a22}
+.card.kaali{outline:3px solid var(--marigold);outline-offset:-3px}
+.hand{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:6px 0 4px}
+.hand .card{cursor:pointer;transition:transform .12s}
+.hand .card:disabled{opacity:.45;cursor:default}
+.hand .card:not(:disabled):hover,.hand .card:not(:disabled):focus-visible{transform:translateY(-8px)}
+.card:focus-visible{outline:3px solid var(--marigold)}
+.panel{background:#0006;border:1px solid #ffffff1f;border-radius:14px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;min-height:52px}
+.panel p{margin:0;width:100%;text-align:center}
+button.btn,select{font:inherit;font-weight:600;border-radius:999px;padding:7px 16px;border:1px solid #ffffff30;background:#ffffff14;color:var(--ink);cursor:pointer}
+button.btn.go{background:var(--marigold);color:#22160a;border-color:var(--marigold)}
+button.btn:focus-visible,select:focus-visible{outline:2px solid var(--marigold);outline-offset:2px}
+.scores{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-variant-numeric:tabular-nums}
+.modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:20;padding:16px}
+.modal>div{background:var(--cloth-2);border:1px solid #ffffff2a;border-radius:16px;padding:20px;max-width:440px;width:100%;display:grid;gap:12px;text-align:center}
+.modal h2{font-family:var(--display);font-weight:400;margin:0;font-size:1.7rem}
+.modal .ad{min-height:220px}
+.rules{color:var(--muted);font-size:.85rem;line-height:1.5}
+.rules summary{cursor:pointer;color:var(--ink)}
+@media (max-width:560px){
+  .table{grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto;padding:8px}
+  .s1{grid-column:1;grid-row:1}.s2{grid-column:2;grid-row:1}.s3{grid-column:3;grid-row:1}
+  .trick{grid-column:1/4;grid-row:2;min-height:180px}
+  .card{width:44px;height:64px;font-size:.85rem}.card .big{font-size:1.4rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>Kaali <span>Teeri</span></h1>
+    <span class="tag">3 of Spades · 4 players · you vs the family</span>
+  </header>
+
+  <div class="ad" data-ad="banner-top"></div>
+
+  <div class="info" id="info"></div>
+
+  <div class="table">
+    <div class="seat s1" id="seat1"></div>
+    <div class="seat s2" id="seat2"></div>
+    <div class="seat s3" id="seat3"></div>
+    <div class="trick" id="trick"></div>
+  </div>
+
+  <div class="panel" id="panel"></div>
+  <div class="hand" id="hand" aria-label="Your hand"></div>
+  <div class="scores" id="scores"></div>
+
+  <details class="rules">
+    <summary>How to play</summary>
+    <p>52 cards, 13 each. Points: <b>3♠ = 30</b>, every A, K, Q, J, 10 = 10, every 5 = 5. Total 250.</p>
+    <p>Bid from 125 to 250 in fives, or pass. Highest bidder picks trumps and calls one card they don't hold. Whoever holds that card is their secret partner, revealed only when it's played.</p>
+    <p>Follow suit if you can. Highest trump wins, otherwise highest card of the suit led. If the bidder's team collects at least the bid, bidder and partner each score the bid; if not, both lose it.</p>
+  </details>
+
+  <div class="ad" data-ad="banner-bottom"></div>
+</div>
+
+<div class="modal" id="modal" hidden><div id="modalBody"></div></div>
+
+<script>
+/* ===================== ADS =====================
+   Paste your Google AdSense publisher ID + slot IDs below once your own domain is approved.
+   Empty client (or ads blocked, e.g. inside a sandboxed preview) → house ads are shown instead. */
+const ADS = {
+  client: '',                 // e.g. 'ca-pub-1234567890123456'
+  slots: { 'banner-top': '', 'banner-bottom': '', 'interstitial': '' },
+  interstitialEvery: 2,       // show a full-screen ad after every N rounds
+  interstitialSeconds: 5,
+};
+const HOUSE = [
+  '<b>Your brand here</b><br>Reach every family card night.',
+  '<b>Advertise on Kaali Teeri</b><br>Banner and between-round spots available.',
+  '<b>Sponsor a table</b><br>Your logo on the cloth.',
+];
+let adsReady = null;
+function loadAdsense(){
+  if (adsReady) return adsReady;
+  adsReady = new Promise(res => {
+    if (!ADS.client) return res(false);
+    const s = document.createElement('script');
+    s.async = true; s.crossOrigin = 'anonymous';
+    s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(ADS.client);
+    s.onload = () => res(true); s.onerror = () => res(false);
+    document.head.appendChild(s);
+    setTimeout(() => res(false), 4000);
+  });
+  return adsReady;
+}
+async function mountAd(el, name){
+  const slot = ADS.slots[name];
+  if (slot && await loadAdsense()) {
+    el.innerHTML = `<ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="${ADS.client}" data-ad-slot="${slot}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); return; } catch(e) {}
+  }
+  el.innerHTML = '<div><small>Advertisement</small>' + HOUSE[Math.floor(Math.random()*HOUSE.length)] + '</div>';
+}
+document.querySelectorAll('[data-ad]').forEach(el => mountAd(el, el.dataset.ad));
+function interstitial(){
+  return new Promise(res => {
+    showModal(`<small class="tag">Advertisement</small><div class="ad" id="intAd"></div>
+      <button class="btn go" id="skip" disabled>Continue in ${ADS.interstitialSeconds}</button>`);
+    mountAd(document.getElementById('intAd'), 'interstitial');
+    let t = ADS.interstitialSeconds; const b = document.getElementById('skip');
+    const iv = setInterval(() => { t--; if (t <= 0){ clearInterval(iv); b.disabled = false; b.textContent = 'Continue'; } else b.textContent = 'Continue in ' + t; }, 1000);
+    b.onclick = () => { hideModal(); res(); };
+  });
+}
+
+/* ===================== GAME ===================== */
+const SUITS = ['♠','♥','♦','♣'], RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const NAMES = ['You','Dadi','Chachu','Didi'];
+const pts = c => (c.s==='♠' && c.r==='3') ? 30 : ['A','K','Q','J','10'].includes(c.r) ? 10 : c.r==='5' ? 5 : 0;
+const red = c => c.s==='♥' || c.s==='♦';
+const label = c => c.r + c.s;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const $ = id => document.getElementById(id);
+
+let total = [0,0,0,0], rounds = 0, dealer = 3;
+try { const s = JSON.parse(localStorage.getItem('kaali-teeri') || 'null'); if (s) { total = s.total; rounds = s.rounds; } } catch(e) {}
+const save = () => { try { localStorage.setItem('kaali-teeri', JSON.stringify({ total, rounds })); } catch(e) {} };
+
+let G; // round state
+
+function deck(){ const d=[]; for (const s of SUITS) RANKS.forEach((r,v)=>d.push({s,r,v})); for (let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]];} return d; }
+const sortHand = h => h.sort((a,b)=> SUITS.indexOf(a.s)-SUITS.indexOf(b.s) || b.v-a.v);
+
+// does card a beat the current winning card b?
+const beats = (a,b,trump) => a.s===b.s ? a.v>b.v : a.s===trump;
+function trickWinner(trick, trump){ let w=0; for (let i=1;i<trick.length;i++) if (beats(trick[i].c, trick[w].c, trump)) w=i; return w; }
+function legal(hand, trick){ if (!trick.length) return hand; const f = hand.filter(c=>c.s===trick[0].c.s); return f.length ? f : hand; }
+
+/* ---------- bot brains ---------- */
+function botMaxBid(h){
+  let s = 0;
+  for (const c of h) s += ({A:14,K:9,Q:6,J:4,'10':5})[c.r] || 0;
+  if (h.some(c=>c.s==='♠'&&c.r==='3')) s += 20;
+  const L = Math.max(...SUITS.map(x=>h.filter(c=>c.s===x).length));
+  s += (L-3)*8;
+  return Math.min(250, Math.floor((95+s)/5)*5);
+}
+function botTrump(h){
+  return SUITS.map(s=>({s, k: h.filter(c=>c.s===s).reduce((a,c)=>a+10+c.v,0)})).sort((a,b)=>b.k-a.k)[0].s;
+}
+function suggestPartner(h, trump){
+  const has = (s,r)=>h.some(c=>c.s===s&&c.r===r);
+  for (const r of ['A','K','Q']) if (!has(trump,r)) return {s:trump,r};
+  for (const s of SUITS) if (!has(s,'A')) return {s,r:'A'};
+  return {s:'♠',r:'3'};
+}
+function sameTeam(i,j){
+  if (i===j) return true;
+  if (G.revealed) return G.team.includes(i)===G.team.includes(j);
+  return i===G.partner && j===G.bidder; // only the partner secretly knows
+}
+function botPlay(p){
+  const h = G.hands[p], L = legal(h, G.trick), T = G.trump;
+  const lowKey = c => pts(c)*100 + (c.s===T?60:0) + c.v;
+  const low = () => [...L].sort((a,b)=>lowKey(a)-lowKey(b))[0];
+  if (!G.trick.length){
+    const ace = L.find(c=>c.r==='A' && c.s!==T);
+    return ace || low();
+  }
+  const w = trickWinner(G.trick, T), wc = G.trick[w].c, wp = G.trick[w].p;
+  const last = G.trick.length===3;
+  if (sameTeam(p, wp)){
+    const safe = last || wc.r==='A' || (wc.s===T && wc.v>=10);
+    if (safe) return [...L].sort((a,b)=>(pts(b)*100-(b.s===T?60:0)) - (pts(a)*100-(a.s===T?60:0)))[0];
+    return low();
+  }
+  const winners = L.filter(c=>beats(c, wc, T));
+  const tp = G.trick.reduce((a,t)=>a+pts(t.c),0);
+  if (winners.length && (tp>0 || last)) return winners.sort((a,b)=>(a.v+pts(a)*2+(a.s===T?20:0))-(b.v+pts(b)*2+(b.s===T?20:0)))[0];
+  return low();
+}
+
+/* ---------- human input ---------- */
+let waitHuman = null;
+function ask(html, wire){ $('panel').innerHTML = html; return new Promise(res => { wire(res); }); }
+
+/* ---------- render ---------- */
+function cardEl(c, tag='div'){
+  const e = document.createElement(tag);
+  e.className = 'card' + (red(c)?' red':'') + (pts(c)===30?' kaali':'');
+  e.innerHTML = `<span>${c.r}</span><span class="big">${c.s}</span>`;
+  e.setAttribute('aria-label', `${c.r} of ${({'♠':'spades','♥':'hearts','♦':'diamonds','♣':'clubs'})[c.s]}`);
+  return e;
+}
+function render(){
+  const info = [];
+  if (G.bidder!=null) info.push(`<span class="chip">Bid <b>${G.bid}</b> by ${NAMES[G.bidder]}</span>`);
+  if (G.trump) info.push(`<span class="chip">Trump <b>${G.trump}</b></span>`);
+  if (G.call) info.push(`<span class="chip">Partner card <b>${label(G.call)}</b>${G.revealed?' → '+NAMES[G.partner]:' (hidden)'}</span>`);
+  if (G.trump){
+    const bt = G.revealed ? G.team.reduce((a,p)=>a+G.got[p],0) : G.got[G.bidder];
+    info.push(`<span class="chip">${G.revealed?'Bidder team':'Bidder'} has <b>${bt}</b> / ${G.bid}</span>`);
+  }
+  $('info').innerHTML = info.join('');
+  for (const p of [1,2,3]){
+    const role = p===G.bidder ? 'Bidder' : (G.revealed && p===G.partner ? 'Partner' : '');
+    $('seat'+p).className = `seat s${p}` + (G.turn===p?' turn':'');
+    $('seat'+p).innerHTML = `<span class="role">${role}</span><span class="nm">${NAMES[p]}</span>
+      <span class="sub">${G.hands[p].length} cards · ${G.got[p]} pts</span>
+      <div class="backs">${'<i></i>'.repeat(Math.min(G.hands[p].length,13))}</div>`;
+  }
+  const tr = $('trick'); tr.innerHTML = '';
+  for (const t of G.trick){ const e = cardEl(t.c); e.classList.add('p'+t.p); tr.appendChild(e); }
+  const hand = $('hand'); hand.innerHTML = '';
+  const can = (G.turn===0 && waitHuman) ? legal(G.hands[0], G.trick) : [];
+  for (const c of G.hands[0]){
+    const b = cardEl(c,'button'); b.disabled = !can.includes(c);
+    b.onclick = () => { const f = waitHuman; waitHuman = null; f && f(c); };
+    hand.appendChild(b);
+  }
+  $('scores').innerHTML = NAMES.map((n,i)=>`<span class="chip">${n}${i===0&&G.bidder===0?' (bidder)':''}${G.revealed&&i===G.partner&&i===0?' (partner)':''} <b>${total[i]}</b></span>`).join('') + `<span class="chip">Round ${rounds+1}</span>`;
+}
+
+/* ---------- round flow ---------- */
+async function bidding(){
+  const passed = new Set(); let p = (dealer+1)%4;
+  G.bid = 125; G.bidder = null;
+  while (true){
+    if (passed.size===3){ const w=[0,1,2,3].find(x=>!passed.has(x)); if (G.bidder==null){ G.bidder=w; G.bid=125; } break; }
+    if (passed.has(p)){ p=(p+1)%4; continue; }
+    const min = G.bidder==null ? 125 : G.bid+5;
+    if (min>250){ break; }
+    G.turn = p; render();
+    let v;
+    if (p===0){
+      const opts=[]; for (let x=min;x<=250;x+=5) opts.push(`<option>${x}</option>`);
+      v = await ask(`<p>Your bid. Current: <b>${G.bidder==null?'none':G.bid+' by '+NAMES[G.bidder]}</b></p>
+        <select id="bidSel" aria-label="Bid amount">${opts.join('')}</select>
+        <button class="btn go" id="bidGo">Bid</button><button class="btn" id="bidPass">Pass</button>`,
+        res => { $('bidGo').onclick=()=>res(+$('bidSel').value); $('bidPass').onclick=()=>res(0); });
+    } else {
+      $('panel').innerHTML = `<p>${NAMES[p]} is thinking…</p>`;
+      await sleep(700);
+      const max = G.maxBid[p];
+      v = min<=max ? min + (Math.random()<.3 && min+5<=max ? 5 : 0) : 0;
+      $('panel').innerHTML = `<p>${NAMES[p]} ${v?'bids <b>'+v+'</b>':'passes'}</p>`;
+      await sleep(600);
+    }
+    if (v){ G.bid=v; G.bidder=p; } else passed.add(p);
+    p=(p+1)%4;
+  }
+}
+
+async function chooseTrumpAndPartner(){
+  const b = G.bidder; G.turn = b; render();
+  if (b===0){
+    G.trump = await ask(`<p>You won the bid at <b>${G.bid}</b>. Pick trumps:</p>` + SUITS.map(s=>`<button class="btn" data-s="${s}">${s}</button>`).join(''),
+      res => $('panel').querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>res(x.dataset.s)));
+    render();
+    const mine = c => G.hands[0].some(h=>h.s===c.s&&h.r===c.r);
+    const opts = []; for (const s of SUITS) for (const r of [...RANKS].reverse()) if (!mine({s,r})) opts.push(`${r}${s}`);
+    const sug = suggestPartner(G.hands[0], G.trump);
+    const pick = await ask(`<p>Call a partner card (whoever holds it joins you):</p>
+      <select id="callSel" aria-label="Partner card">${opts.map(o=>`<option${o===sug.r+sug.s?' selected':''}>${o}</option>`).join('')}</select>
+      <button class="btn go" id="callGo">Call</button>`, res => $('callGo').onclick=()=>res($('callSel').value));
+    G.call = { s: pick.slice(-1), r: pick.slice(0,-1) };
+  } else {
+    $('panel').innerHTML = `<p>${NAMES[b]} won the bid at <b>${G.bid}</b> and is choosing…</p>`;
+    await sleep(900);
+    G.trump = botTrump(G.hands[b]); G.call = suggestPartner(G.hands[b], G.trump);
+  }
+  G.partner = G.hands.findIndex(h=>h.some(c=>c.s===G.call.s&&c.r===G.call.r));
+  G.team = [G.bidder, G.partner];
+  const youPartner = G.partner===0 && G.bidder!==0;
+  $('panel').innerHTML = `<p>Trump <b>${G.trump}</b> · partner card <b>${label(G.call)}</b>${youPartner?' — <b>that\'s you!</b> Keep it secret.':''}</p>`;
+  render(); await sleep(1400);
+}
+
+async function playTricks(){
+  let lead = G.bidder;
+  for (let t=0;t<13;t++){
+    G.trick = [];
+    for (let k=0;k<4;k++){
+      const p = (lead+k)%4; G.turn = p;
+      let c;
+      if (p===0){
+        $('panel').innerHTML = `<p>Your turn${G.trick.length?' — follow '+G.trick[0].c.s+' if you can':' — you lead'}</p>`;
+        c = await new Promise(res => { waitHuman = res; render(); });
+      } else { render(); await sleep(650); c = botPlay(p); }
+      G.hands[p].splice(G.hands[p].indexOf(c),1);
+      G.trick.push({p,c});
+      if (c.s===G.call.s && c.r===G.call.r && !G.revealed){ G.revealed = true; $('panel').innerHTML = `<p><b>${NAMES[p]}</b> is the partner!</p>`; }
+      render();
+    }
+    const w = G.trick[trickWinner(G.trick, G.trump)].p;
+    G.got[w] += G.trick.reduce((a,x)=>a+pts(x.c),0);
+    G.turn = null;
+    $('panel').innerHTML = `<p><b>${NAMES[w]}</b> takes the trick</p>`;
+    render(); await sleep(1100);
+    lead = w;
+  }
+  G.trick = []; G.revealed = true;
+}
+
+async function finish(){
+  const made = G.team.reduce((a,p)=>a+G.got[p],0), ok = made>=G.bid;
+  for (const p of G.team) total[p] += ok ? G.bid : -G.bid;
+  rounds++; save(); render();
+  const youIn = G.team.includes(0);
+  const headline = ok ? (youIn?'Your team made it!':'Bidder team made it') : (youIn?'Your team fell short':'Bidder team fell short');
+  await new Promise(res => {
+    showModal(`<h2>${headline}</h2>
+      <p>${NAMES[G.bidder]} + ${NAMES[G.partner]} collected <b>${made}</b> of <b>${G.bid}</b>.</p>
+      <p>${NAMES.map((n,i)=>`${n}: ${G.got[i]}`).join(' · ')}</p>
+      <button class="btn go" id="next">Next round</button>
+      <button class="btn" id="reset">Reset scores</button>`);
+    $('next').onclick = () => { hideModal(); res(); };
+    $('reset').onclick = () => { total=[0,0,0,0]; rounds=0; save(); hideModal(); res(); };
+  });
+  if (rounds % ADS.interstitialEvery === 0) await interstitial();
+}
+
+function showModal(html){ $('modalBody').innerHTML = html; $('modal').hidden = false; $('modalBody').querySelector('button')?.focus(); }
+function hideModal(){ $('modal').hidden = true; }
+
+async function round(){
+  dealer = (dealer+1)%4;
+  const d = deck();
+  G = { hands:[0,1,2,3].map(i=>sortHand(d.slice(i*13,i*13+13))), got:[0,0,0,0], trick:[], turn:null,
+        bid:125, bidder:null, trump:null, call:null, partner:null, team:[], revealed:false };
+  G.maxBid = G.hands.map(botMaxBid);
+  render();
+  await bidding();
+  await chooseTrumpAndPartner();
+  await playTricks();
+  await finish();
+}
+(async () => { while (true) await round(); })();
+</script>
+</body>
+</html>
